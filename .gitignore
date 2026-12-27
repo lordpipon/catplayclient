@@ -1,0 +1,7 @@
+/src-tauri/target/
+/src-tauri/gen/
+/android/.gradle/
+/android/**/build/
+/android/local.properties
+*.jks
+*.keystore

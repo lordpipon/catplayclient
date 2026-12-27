@@ -1,0 +1,22 @@
+{
+  "productName": "Catplay",
+  "version": "1.0.0",
+  "identifier": "org.catplay.desktop",
+  "app": {
+    "windows": [],
+    "security": {
+      "capabilities": []
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "appimage"
+    ],
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ]
+  }
+}

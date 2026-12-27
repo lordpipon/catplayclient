@@ -1,0 +1,11 @@
+[package]
+name = "catplay-windows"
+version = "1.0.0"
+edition = "2024"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+tauri = "2"
+open = "5"
