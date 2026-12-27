@@ -1,0 +1,58 @@
+name: Publish installers
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Build installers run ID
+        required: true
+      tag:
+        description: New release tag
+        required: true
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUILD_RUN: ${{ inputs.run_id || '52096548188' }}
+      RELEASE_TAG: ${{ inputs.tag || 'v1.0.0' }}
+    steps:
+      - name: Check installer build
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          while true; do
+            info=$(gh run view "$BUILD_RUN" --json status,conclusion,headSha,headBranch,workflowName)
+            jq -e '.headBranch == "main" and .workflowName == "Build installers"' <<<"$info" >/dev/null
+            if [[ $(jq -r .status <<<"$info") == completed ]]; then
+              jq -e '.conclusion == "success"' <<<"$info" >/dev/null
+              echo "BUILD_SHA=$(jq -r .headSha <<<"$info")" >> "$GITHUB_ENV"
+              break
+            fi
+            sleep 20
+          done
+      - name: Download installers
+        run: gh run download "$BUILD_RUN" --dir artifacts
+      - name: Publish release
+        run: |
+          set -euo pipefail
+          shopt -s failglob
+          mkdir release
+          cp artifacts/Catplay-Windows-x64/*-setup.exe release/Catplay-Windows-x64-Setup.exe
+          cp artifacts/Catplay-Linux-x86_64/*.AppImage release/Catplay-Linux-x86_64.AppImage
+          cp artifacts/Catplay-Android/Catplay-Android.apk release/Catplay-Android.apk
+          gh release create "$RELEASE_TAG" release/* \
+            --target "$BUILD_SHA" \
+            --title "Catplay $RELEASE_TAG" \
+            --notes "Windows x64 installer, Linux x86-64 AppImage, and debug-signed Android APK. The apps open the live Catplay.org interface."
