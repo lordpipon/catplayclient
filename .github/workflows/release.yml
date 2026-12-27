@@ -24,13 +24,18 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      BUILD_RUN: ${{ inputs.run_id || '52096548188' }}
-      RELEASE_TAG: ${{ inputs.tag || 'v1.0.0' }}
+      BUILD_RUN: ${{ inputs.run_id }}
+      RELEASE_TAG: ${{ inputs.tag || 'v1.0.1' }}
     steps:
       - name: Check installer build
         run: |
           set -euo pipefail
+          while [[ -z "$BUILD_RUN" ]]; do
+            BUILD_RUN=$(gh run list --workflow installers.yml --event push --commit "$GITHUB_SHA" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            if [[ -z "$BUILD_RUN" ]]; then sleep 10; fi
+          done
           [[ "$BUILD_RUN" =~ ^[0-9]+$ ]]
+          echo "BUILD_RUN=$BUILD_RUN" >> "$GITHUB_ENV"
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           while true; do
             info=$(gh run view "$BUILD_RUN" --json status,conclusion,headSha,headBranch,workflowName)
@@ -55,4 +60,4 @@ jobs:
           gh release create "$RELEASE_TAG" release/* \
             --target "$BUILD_SHA" \
             --title "Catplay $RELEASE_TAG" \
-            --notes "Windows x64 installer, Linux x86-64 AppImage, and debug-signed Android APK. The apps open the live Catplay.org interface."
+            --notes "Windows x64 installer, Linux x86-64 AppImage, and debug-signed Android APK. The apps keep navigation on Catplay.org. Use email sign-in inside the app."

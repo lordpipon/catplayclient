@@ -4,7 +4,7 @@ Catplay for Windows, Linux, and Android. The apps open the live [Catplay.org](ht
 
 ## Downloads
 
-Open the latest successful [Build installers run](https://github.com/lordpipon/catplayclient/actions/workflows/installers.yml) and download the artifact for your platform.
+Download your package from [GitHub Releases](https://github.com/lordpipon/catplayclient/releases).
 
 | Platform | Package | How to run |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Open the latest successful [Build installers run](https://github.com/lordpipon/c
 | Linux x86-64 | `.AppImage` | Extract it, run `chmod +x Catplay*.AppImage`, then open it. Ubuntu 22.04 is the build baseline. |
 | Android 8.0+ | `Catplay-Android.apk` | Extract and install. The APK uses Android debug signing for sideloading. |
 
-Use email sign-in for an in-app session. External HTTPS links, including Google sign-in, open in the system browser.
+The apps keep top-level navigation on https://catplay.org. Use email sign-in in the app. Google sign-in requires a server-supported session handoff.
 
 ## Build locally
 

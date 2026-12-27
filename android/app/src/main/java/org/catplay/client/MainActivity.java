@@ -42,12 +42,10 @@ public final class MainActivity extends Activity {
                 if (isCatplay(url)) {
                     return false;
                 }
-                if ("https".equals(url.getScheme()) && url.getUserInfo() == null) {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, url));
-                    } catch (ActivityNotFoundException ignored) {
-                        Toast.makeText(MainActivity.this, "No browser is available.", Toast.LENGTH_SHORT).show();
-                    }
+                if ("accounts.google.com".equalsIgnoreCase(url.getHost())) {
+                    Toast.makeText(MainActivity.this,
+                            "Google sign-in requires support from Catplay. Use email sign-in in this app.",
+                            Toast.LENGTH_LONG).show();
                 }
                 return true;
             }
@@ -77,7 +75,7 @@ public final class MainActivity extends Activity {
     private static boolean isCatplay(Uri url) {
         String host = url.getHost();
         return "https".equals(url.getScheme()) && url.getUserInfo() == null
-                && ("catplay.org".equalsIgnoreCase(host) || "www.catplay.org".equalsIgnoreCase(host))
+                && "catplay.org".equalsIgnoreCase(host)
                 && (url.getPort() == -1 || url.getPort() == 443);
     }
 
